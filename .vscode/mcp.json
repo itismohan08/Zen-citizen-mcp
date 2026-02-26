@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "zen-mcp-server": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/Users/mohan/Documents/4GoodAi/Zen_citizen/zen-mcp-v1",
+        "run",
+        "server.py"
+      ]
+    }
+  }
+}

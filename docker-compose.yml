@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  zen-mcp-connector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zen-mcp-research-connector
+    ports:
+      - "8000:8000"    # REST API
+      - "8001:8001"    # MCP Server (stdio-based, internal only)
+    environment:
+      # YouTube API
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY}
+      
+      # Reddit API
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET}
+      REDDIT_USER_AGENT: ZenResearch/1.0
+      
+      # Twitter API
+      TWITTER_BEARER_TOKEN: ${TWITTER_BEARER_TOKEN}
+      
+      # Server settings
+      DEBUG: "false"
+      LOG_LEVEL: INFO
+      REQUEST_TIMEOUT: 30
+      MAX_RESULTS: 50
+      MIN_CREDIBILITY_THRESHOLD: 0.5
+      MAX_RESULTS_PER_SOURCE: 10
+    
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    
+    restart: unless-stopped
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    networks:
+      - zen_network
+
+networks:
+  zen_network:
+    driver: bridge
